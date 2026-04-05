@@ -1,0 +1,67 @@
+-- BEGIN APP SCHEMA DDL (self-contained)
+
+-- Enums used by app tables CREATE TYPE public.category_type AS ENUM ('age_range', 'level_based'); CREATE TYPE public.competition_status AS ENUM ('planned', 'live', 'completed'); CREATE TYPE public.participant_sex AS ENUM ('male', 'female'); CREATE TYPE public.round_type AS ENUM ('reading', 'memorizing'); CREATE TYPE public.round_status AS ENUM ('planned', 'live', 'completed'); CREATE TYPE public.selection_method AS ENUM ('random', 'manual'); CREATE TYPE public.scoring_method AS ENUM ('manual', 'automatic', 'hybrid'); CREATE TYPE public.competition_role AS ENUM ('admin', 'judge', 'viewer');
+
+-- Ensure schema exists CREATE SCHEMA IF NOT EXISTS public;
+
+-- Minimal referenced tables (self-contained)
+
+-- users (minimal, for FK references) CREATE TABLE public.users ( id uuid PRIMARY KEY, email text, created_at timestamptz DEFAULT now() );
+
+-- books (minimal) CREATE TABLE public.books ( id uuid PRIMARY KEY, title text, created_at timestamptz DEFAULT now() );
+
+-- App tables
+
+CREATE TABLE public.competitions ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), title text, start_date timestamptz, end_date timestamptz, banner_url text, status public.competition_status DEFAULT 'planned', created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.competition_categories ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, competition_id uuid NOT NULL REFERENCES public.competitions(id) ON DELETE CASCADE, name text, category_type public.category_type DEFAULT 'age_range', config jsonb DEFAULT '{}'::jsonb, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), status text DEFAULT 'planned'::text CHECK (status = ANY (ARRAY'planned'::text, 'live'::text, 'completed'::text)) ); [blocked]
+
+CREATE TABLE public.competition_rounds ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, competition_id uuid NOT NULL REFERENCES public.competitions(id) ON DELETE CASCADE, category_id uuid REFERENCES public.competition_categories(id) ON DELETE SET NULL, round_type public.round_type DEFAULT 'memorizing', title text, round_number integer DEFAULT 1, status public.round_status DEFAULT 'planned', scoring_method public.scoring_method DEFAULT 'manual', display_format text DEFAULT '1_verse', verse_control text DEFAULT 'manual', created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), prompts_per_participant integer DEFAULT 1, verses_per_prompt integer DEFAULT 3 );
+
+CREATE TABLE public.competition_participants ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, competition_id uuid NOT NULL REFERENCES public.competitions(id) ON DELETE CASCADE, category_id uuid REFERENCES public.competition_categories(id) ON DELETE SET NULL, student_id uuid REFERENCES public.students(id) ON DELETE SET NULL, name text, age integer, sex public.participant_sex DEFAULT 'male', photo_url text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.competition_members ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, competition_id uuid NOT NULL REFERENCES public.competitions(id) ON DELETE CASCADE, user_id uuid REFERENCES public.users(id), role public.competition_role DEFAULT 'viewer', created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.competition_judges ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, competition_id uuid NOT NULL REFERENCES public.competitions(id) ON DELETE CASCADE, username text, password_hash text, display_name text, created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.competition_assessment_criteria ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, competition_id uuid NOT NULL REFERENCES public.competitions(id) ON DELETE CASCADE, name text, weight_percentage numeric DEFAULT 25.00, sort_order integer DEFAULT 0, created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.category_assessment_criteria ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, category_id uuid NOT NULL REFERENCES public.competition_categories(id) ON DELETE CASCADE, name text, weight_percentage numeric DEFAULT 25.00, sort_order integer DEFAULT 0, created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.round_assessment_criteria ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, round_id uuid NOT NULL REFERENCES public.competition_rounds(id) ON DELETE CASCADE, name text, weight_percentage numeric DEFAULT 25.00, sort_order integer DEFAULT 0, created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.competition_prompts ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, round_id uuid NOT NULL REFERENCES public.competition_rounds(id) ON DELETE CASCADE, prompt_number integer DEFAULT 1, surah_number integer, start_verse integer, end_verse integer, selection_method public.selection_method DEFAULT 'manual', participant_selection_method public.selection_method DEFAULT 'random', status public.round_status DEFAULT 'planned', created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.prompt_participants ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, prompt_id uuid NOT NULL REFERENCES public.competition_prompts(id) ON DELETE CASCADE, participant_id uuid NOT NULL REFERENCES public.competition_participants(id) ON DELETE CASCADE, sort_order integer DEFAULT 0, created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.prompt_scores ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, prompt_id uuid NOT NULL REFERENCES public.competition_prompts(id) ON DELETE CASCADE, participant_id uuid NOT NULL REFERENCES public.competition_participants(id) ON DELETE CASCADE, criterion_id uuid REFERENCES public.competition_assessment_criteria(id), score numeric DEFAULT 0, judge_user_id uuid REFERENCES public.users(id), created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.students ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), name text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), teacher_id uuid REFERENCES public.teachers(id), age integer, level text, notes text, username text, password_hash text, level_id uuid REFERENCES public.student_levels(id), photo_url text );
+
+CREATE TABLE public.student_levels ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), name text, sort_order integer DEFAULT 0, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.level_modules ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, level_id uuid NOT NULL REFERENCES public.student_levels(id) ON DELETE CASCADE, module_key text, user_id uuid REFERENCES public.users(id), created_at timestamptz DEFAULT now(), book_id uuid REFERENCES public.books(id) );
+
+CREATE TABLE public.letter_notes ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), student_id uuid REFERENCES public.students(id), letter text, note_text text, practice_date date DEFAULT CURRENT_DATE, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), audio_url text, category text DEFAULT 'mistake'::text, severity text DEFAULT 'medium'::text, subcategory text, teacher_id uuid REFERENCES public.teachers(id) );
+
+CREATE TABLE public.student_notes ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, student_id uuid NOT NULL REFERENCES public.students(id) ON DELETE CASCADE, letter_note_id uuid REFERENCES public.letter_notes(id) ON DELETE SET NULL, note_text text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.surah_notes ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), surah_number integer, ayah_number integer, note_text text, note_type text DEFAULT 'mistake'::text CHECK (note_type = ANY (ARRAY['forgetting'::text, 'reading'::text, 'letter'::text, 'makhraj'::text, 'tajweed'::text, 'other'::text, 'mistake'::text, 'reminder'::text, 'tip'::text])), created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), highlighted_text text, start_offset integer, end_offset integer, severity text DEFAULT 'medium'::text CHECK (severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text])), category text DEFAULT 'mistake'::text CHECK (category = ANY (ARRAY['forgetting'::text, 'reading'::text, 'letter'::text, 'makhraj'::text, 'tajweed'::text, 'other'::text, 'mistake'::text])), audio_url text, student_id uuid REFERENCES public.students(id), teacher_id uuid REFERENCES public.teachers(id), status text DEFAULT 'open'::text CHECK (status = ANY (ARRAY['open'::text, 'closed'::text])), subcategory text );
+
+CREATE TABLE public.teachers ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), name text, gender text CHECK (gender = ANY (ARRAY['male'::text, 'female'::text, 'other'::text])), contact text, notes text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), username text, password_hash text, photo_url text );
+
+CREATE TABLE public.teaching_sessions ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), teacher_id uuid REFERENCES public.teachers(id), book_id uuid REFERENCES public.books(id), book_number text, start_page integer, session_name text, status text DEFAULT 'planned'::text, started_at timestamptz, ended_at timestamptz, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), level_id uuid REFERENCES public.student_levels(id), module_key text, end_chapter text, end_page integer );
+
+CREATE TABLE public.theory_entries ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), title text, module text, category text, content text, example text, common_mistakes text, correction_tips text, audio_url text, image_url text, metadata jsonb DEFAULT '{}'::jsonb, sort_order integer DEFAULT 0, is_published boolean DEFAULT true, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.session_students ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, session_id uuid NOT NULL REFERENCES public.teaching_sessions(id) ON DELETE CASCADE, student_id uuid NOT NULL REFERENCES public.students(id) ON DELETE CASCADE, sort_order integer DEFAULT 0, created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.guardians ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), name text, contact text, notes text, username text, password_hash text, photo_url text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.guardian_students ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, guardian_id uuid NOT NULL REFERENCES public.guardians(id) ON DELETE CASCADE, student_id uuid NOT NULL REFERENCES public.students(id) ON DELETE CASCADE, created_at timestamptz DEFAULT now() );
+
+CREATE TABLE public.correction_notes ( id uuid DEFAULT gen_random_uuid() PRIMARY KEY, user_id uuid REFERENCES public.users(id), student_id uuid REFERENCES public.students(id), note_text text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now() );
+
+-- Optional: Index examples (add if desired) -- CREATE INDEX ON public.competition_participants (competition_id); -- CREATE INDEX ON public.competition_rounds (competition_id); -- CREATE INDEX ON public.students (user_id);
+
+-- END APP SCHEMA DDL

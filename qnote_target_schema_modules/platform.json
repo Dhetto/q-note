@@ -1,0 +1,74 @@
+{
+  "module": "platform",
+  "tables": [
+    {
+      "name": "accounts",
+      "purpose": "Tenant / institution / program record",
+      "fields": {
+        "id": "uuid pk",
+        "code": "text unique optional",
+        "slug": "text unique optional",
+        "name": "text required",
+        "description": "text optional",
+        "status": "enum(active,inactive,archived)",
+        "timezone": "text optional",
+        "locale": "text default 'id'",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "account_settings",
+      "purpose": "Account-specific configuration",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id unique per account",
+        "branding_json": "jsonb",
+        "terminology_json": "jsonb",
+        "notification_json": "jsonb",
+        "retention_json": "jsonb",
+        "feature_flags_json": "jsonb",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "app_users",
+      "purpose": "Core identity record",
+      "fields": {
+        "id": "uuid pk",
+        "auth_provider_user_id": "uuid unique optional",
+        "email": "text optional",
+        "username": "text unique optional",
+        "full_name": "text required",
+        "display_name": "text optional",
+        "phone": "text optional",
+        "avatar_url": "text optional",
+        "locale": "text default 'id'",
+        "status": "enum(active,inactive,locked)",
+        "last_login_at": "timestamptz optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "role_assignments",
+      "purpose": "Role membership per user, per account where relevant",
+      "fields": {
+        "id": "uuid pk",
+        "app_user_id": "uuid fk -> app_users.id",
+        "account_id": "uuid fk -> accounts.id optional for superadmin",
+        "role_code": "enum(superadmin,admin,teacher,student,guardian,judge)",
+        "is_primary": "boolean",
+        "status": "enum(active,inactive)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      },
+      "constraints": [
+        "unique(app_user_id, account_id, role_code)"
+      ]
+    }
+  ]
+}

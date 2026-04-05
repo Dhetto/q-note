@@ -1,0 +1,63 @@
+{
+  "module": "learning_structure",
+  "tables": [
+    {
+      "name": "learning_levels",
+      "purpose": "Top learning layer, configurable terminology",
+      "examples": [
+        "Level 1 — Letter Recognition",
+        "Level 2 — Pronunciation & Reading Rules",
+        "Level 3 — Memorization"
+      ],
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id optional; null means platform default",
+        "code": "text optional",
+        "name": "text required",
+        "alias_name": "text optional",
+        "description": "text optional",
+        "sort_order": "integer",
+        "is_active": "boolean",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "learning_stages",
+      "purpose": "Stage within level",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id optional",
+        "level_id": "uuid fk -> learning_levels.id",
+        "code": "text optional",
+        "name": "text required",
+        "alias_name": "text optional",
+        "description": "text optional",
+        "sort_order": "integer",
+        "is_active": "boolean",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "learning_topics",
+      "purpose": "Topic / skill area within stage",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id optional",
+        "stage_id": "uuid fk -> learning_stages.id",
+        "code": "text optional",
+        "name": "text required",
+        "alias_name": "text optional",
+        "description": "text optional",
+        "sort_order": "integer",
+        "is_active": "boolean",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    }
+  ]
+}

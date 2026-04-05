@@ -1,0 +1,83 @@
+level,module,letter_text,category,subcategory,mistake_type
+2,tahsin,ء,Makharijul Huruf,Al-Halq,hamzah tidak keluar jelas
+2,tahsin,ه,Makharijul Huruf,Al-Halq,suara terlalu lemah
+2,tahsin,ع,Makharijul Huruf,Al-Halq,dibaca seperti alif
+2,tahsin,ع,Makharijul Huruf,Al-Halq,suara tidak keluar dari tenggorokan
+2,tahsin,ح,Makharijul Huruf,Al-Halq,dibaca seperti ha biasa
+2,tahsin,غ,Makharijul Huruf,Al-Halq,suara kurang tebal
+2,tahsin,خ,Makharijul Huruf,Al-Halq,dibaca seperti kaf
+
+2,tahsin,ق,Makharijul Huruf,Al-Lisaan,dibaca seperti kaf
+2,tahsin,ك,Makharijul Huruf,Al-Lisaan,posisi lidah terlalu maju
+2,tahsin,ج,Makharijul Huruf,Al-Lisaan,dibaca seperti syin
+2,tahsin,ش,Makharijul Huruf,Al-Lisaan,bunyi kurang menyebar
+2,tahsin,ي,Makharijul Huruf,Al-Lisaan,bunyi tidak jelas
+2,tahsin,ض,Makharijul Huruf,Al-Lisaan,dibaca seperti dal
+2,tahsin,ض,Makharijul Huruf,Al-Lisaan,lidah tidak menempel pada geraham
+2,tahsin,ل,Makharijul Huruf,Al-Lisaan,lidah tidak menyentuh gusi
+2,tahsin,ن,Makharijul Huruf,Al-Lisaan,dengung tidak keluar
+2,tahsin,ر,Makharijul Huruf,Al-Lisaan,tidak bergetar
+
+2,tahsin,ت,Makharijul Huruf,Al-Lisaan,dibaca seperti ط
+2,tahsin,د,Makharijul Huruf,Al-Lisaan,dibaca seperti ذ
+2,tahsin,ط,Makharijul Huruf,Al-Lisaan,kurang tebal
+2,tahsin,ص,Makharijul Huruf,Al-Lisaan,dibaca seperti س
+2,tahsin,س,Makharijul Huruf,Al-Lisaan,dibaca seperti ث
+2,tahsin,ز,Makharijul Huruf,Al-Lisaan,dibaca seperti ذ
+2,tahsin,ذ,Makharijul Huruf,Al-Lisaan,lidah tidak keluar sedikit
+2,tahsin,ث,Makharijul Huruf,Al-Lisaan,lidah tidak keluar dari gigi
+
+2,tahsin,ف,Makharijul Huruf,Asy-Syafatain,bunyi terlalu berat
+2,tahsin,ب,Makharijul Huruf,Asy-Syafatain,bibir tidak menutup rapat
+2,tahsin,م,Makharijul Huruf,Asy-Syafatain,dengung kurang jelas
+2,tahsin,و,Makharijul Huruf,Asy-Syafatain,bibir kurang bulat
+
+2,tahsin,ق,Sifat Huruf,Qalqalah,tidak memantul
+2,tahsin,ط,Sifat Huruf,Qalqalah,tidak memantul
+2,tahsin,ب,Sifat Huruf,Qalqalah,tidak memantul
+2,tahsin,ج,Sifat Huruf,Qalqalah,pantulan terlalu lemah
+2,tahsin,د,Sifat Huruf,Qalqalah,pantulan terlalu kuat
+
+2,tahsin,ص,Sifat Huruf,Tafkhim,kurang tebal
+2,tahsin,ض,Sifat Huruf,Tafkhim,kurang tebal
+2,tahsin,ط,Sifat Huruf,Tafkhim,bacaan tidak tebal
+2,tahsin,ظ,Sifat Huruf,Tafkhim,bunyi kurang berat
+2,tahsin,ق,Sifat Huruf,Tafkhim,bacaan kurang tebal
+
+2,tahsin,ر,Sifat Huruf,Tafkhim,kurang tebal saat tafkhim
+2,tahsin,ر,Sifat Huruf,Tarqiq,terlalu tebal saat tarqiq
+
+2,tahsin,س,Sifat Huruf,Hams,hembusan tidak terdengar
+2,tahsin,ف,Sifat Huruf,Hams,hembusan tidak jelas
+2,tahsin,ح,Sifat Huruf,Hams,hembusan terlalu lemah
+2,tahsin,ث,Sifat Huruf,Hams,hembusan tidak keluar
+2,tahsin,ه,Sifat Huruf,Hams,hembusan kurang
+
+2,tahsin,ن,Tajwid,Ghunnah,dengung terlalu pendek
+2,tahsin,م,Tajwid,Ghunnah,dengung terlalu pendek
+2,tahsin,ن,Tajwid,Ghunnah,dengung terlalu panjang
+2,tahsin,م,Tajwid,Ghunnah,dengung tidak stabil
+
+2,tahsin,ن,Tajwid,Ikhfa,dengung kurang
+2,tahsin,ن,Tajwid,Ikhfa,dengung terlalu pendek
+2,tahsin,ن,Tajwid,Ikhfa,dengung terlalu panjang
+
+2,tahsin,ن,Tajwid,Idgham,dengung tidak jelas
+2,tahsin,ن,Tajwid,Idgham,tasydid tidak jelas
+
+2,tahsin,م,Tajwid,Idgham Mimi,dengung kurang
+2,tahsin,م,Tajwid,Idgham Mimi,dengung tidak stabil
+
+2,tahsin,ن,Tajwid,Iqlab,bunyi tidak berubah menjadi mim
+2,tahsin,ن,Tajwid,Iqlab,dengung kurang jelas
+
+2,tahsin,ا,Tajwid,Mad Thabi'i,panjang kurang
+2,tahsin,ا,Tajwid,Mad Thabi'i,panjang berlebih
+2,tahsin,و,Tajwid,Mad Thabi'i,panjang kurang
+2,tahsin,ي,Tajwid,Mad Thabi'i,panjang kurang
+
+2,tahsin,ا,Tajwid,Mad Wajib,panjang kurang dari ketentuan
+2,tahsin,ا,Tajwid,Mad Wajib,panjang tidak konsisten
+
+2,tahsin,ا,Tajwid,Mad Jaiz,panjang tidak sesuai
+2,tahsin,ا,Tajwid,Mad Jaiz,panjang terlalu pendek

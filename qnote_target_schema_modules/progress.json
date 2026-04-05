@@ -1,0 +1,51 @@
+{
+  "module": "progress",
+  "tables": [
+    {
+      "name": "learning_progress",
+      "purpose": "Unified progress record across all pathways",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "student_id": "uuid fk -> students.id",
+        "teacher_id": "uuid fk -> teachers.id optional",
+        "session_id": "uuid fk -> teaching_sessions.id optional",
+        "progress_date": "date",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "progress_type": "enum(reading,theory,memorization,practice,review)",
+        "book_id": "uuid fk -> books.id optional",
+        "chapter_id": "uuid fk -> book_chapters.id optional",
+        "start_page": "integer optional",
+        "end_page": "integer optional",
+        "memorization_unit": "text optional",
+        "quantity_value": "numeric optional",
+        "accuracy_score": "numeric optional",
+        "consistency_score": "numeric optional",
+        "error_count": "integer optional",
+        "remarks": "text optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "self_practice_logs",
+      "purpose": "Optional student self-practice tracking",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "student_id": "uuid fk -> students.id",
+        "practice_date": "date",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "duration_minutes": "integer optional",
+        "notes": "text optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    }
+  ]
+}

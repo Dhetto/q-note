@@ -1,0 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 30% 96%;
+    --foreground: 220 30% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 30% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 30% 15%;
+
+    --primary: 220 80% 56%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 36 80% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 220 20% 92%;
+    --muted-foreground: 220 15% 50%;
+
+    --accent: 220 70% 94%;
+    --accent-foreground: 220 80% 40%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 20% 90%;
+    --input: 220 20% 90%;
+    --ring: 220 80% 56%;
+
+    --radius: 0.75rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(220 80% 56%), hsl(220 70% 65%));
+    --gradient-hero: linear-gradient(135deg, hsl(220 80% 56%) 0%, hsl(220 70% 65%) 50%, hsl(220 60% 72%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 30% 98%));
+
+    --shadow-elegant: 0 10px 30px -10px hsl(220 80% 56% / 0.15);
+    --shadow-soft: 0 4px 20px -2px hsl(220 50% 50% / 0.08);
+
+    --sidebar-background: 220 60% 98%;
+    --sidebar-foreground: 220 30% 30%;
+    --sidebar-primary: 220 80% 56%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 70% 94%;
+    --sidebar-accent-foreground: 220 80% 40%;
+    --sidebar-border: 220 20% 92%;
+    --sidebar-ring: 220 80% 56%;
+  }
+
+  .dark {
+    --background: 220 30% 8%;
+    --foreground: 220 20% 95%;
+
+    --card: 220 25% 12%;
+    --card-foreground: 220 20% 95%;
+
+    --popover: 220 25% 12%;
+    --popover-foreground: 220 20% 95%;
+
+    --primary: 220 80% 56%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 36 80% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 220 25% 18%;
+    --muted-foreground: 220 15% 60%;
+
+    --accent: 220 40% 20%;
+    --accent-foreground: 220 80% 70%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 25% 20%;
+    --input: 220 25% 20%;
+    --ring: 220 80% 56%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(220 80% 56%), hsl(220 70% 65%));
+    --gradient-hero: linear-gradient(135deg, hsl(220 80% 56%) 0%, hsl(220 70% 65%) 50%, hsl(220 60% 72%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(220 25% 12%), hsl(220 25% 14%));
+
+    --sidebar-background: 220 25% 10%;
+    --sidebar-foreground: 220 20% 90%;
+    --sidebar-primary: 220 80% 56%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 30% 18%;
+    --sidebar-accent-foreground: 220 70% 70%;
+    --sidebar-border: 220 25% 18%;
+    --sidebar-ring: 220 80% 56%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  
+  [dir="rtl"], .arabic-text {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Traditional Arabic', serif;
+  }
+  
+  .quran-text {
+    font-family: 'Amiri Quran', 'Scheherazade New', serif;
+    line-height: 2.2;
+    letter-spacing: 0.02em;
+  }
+}
+
+@layer utilities {
+  .islamic-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234a7dca' fill-opacity='0.04'%3E%3Cpath d='M30 0l30 30-30 30L0 30z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+}

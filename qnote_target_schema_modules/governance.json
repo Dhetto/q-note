@@ -1,0 +1,21 @@
+{
+  "module": "governance",
+  "tables": [
+    {
+      "name": "audit_logs",
+      "purpose": "Sensitive action audit trail",
+      "fields": {
+        "id": "bigserial pk",
+        "account_id": "uuid fk -> accounts.id optional",
+        "actor_user_id": "uuid fk -> app_users.id optional",
+        "entity_table": "text required",
+        "entity_id": "uuid optional",
+        "action": "enum(create,update,delete,restore,archive,login,signoff,finalize)",
+        "old_values": "jsonb optional",
+        "new_values": "jsonb optional",
+        "notes": "text optional",
+        "created_at": "timestamptz"
+      }
+    }
+  ]
+}

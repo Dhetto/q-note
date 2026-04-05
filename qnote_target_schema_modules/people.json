@@ -1,0 +1,123 @@
+{
+  "module": "people",
+  "tables": [
+    {
+      "name": "teachers",
+      "purpose": "Teacher master profile",
+      "fields": {
+        "id": "uuid pk",
+        "app_user_id": "uuid fk -> app_users.id unique optional",
+        "teacher_code": "text unique optional",
+        "full_name": "text required",
+        "display_name": "text optional",
+        "bio": "text optional",
+        "expertise": "text optional",
+        "photo_url": "text optional",
+        "status": "enum(active,inactive)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "teacher_account_memberships",
+      "purpose": "Allow one teacher across multiple accounts",
+      "fields": {
+        "id": "uuid pk",
+        "teacher_id": "uuid fk -> teachers.id",
+        "account_id": "uuid fk -> accounts.id",
+        "title": "text optional",
+        "is_primary": "boolean",
+        "status": "enum(active,inactive)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      },
+      "constraints": [
+        "unique(teacher_id, account_id)"
+      ]
+    },
+    {
+      "name": "students",
+      "purpose": "Student profile per account",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "app_user_id": "uuid fk -> app_users.id unique optional",
+        "student_code": "text optional",
+        "full_name": "text required",
+        "display_name": "text optional",
+        "gender": "text optional",
+        "birth_date": "date optional",
+        "photo_url": "text optional",
+        "status": "enum(active,inactive,graduated,archived)",
+        "remarks": "text optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      },
+      "constraints": [
+        "unique(account_id, student_code)"
+      ]
+    },
+    {
+      "name": "guardians",
+      "purpose": "Guardian profile per account",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "app_user_id": "uuid fk -> app_users.id unique optional",
+        "guardian_code": "text optional",
+        "full_name": "text required",
+        "relationship_label": "text optional",
+        "phone": "text optional",
+        "email": "text optional",
+        "photo_url": "text optional",
+        "status": "enum(active,inactive)",
+        "remarks": "text optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      },
+      "constraints": [
+        "unique(account_id, guardian_code)"
+      ]
+    },
+    {
+      "name": "guardian_student_links",
+      "purpose": "Link guardian to student; one primary by default, extensible to many",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "guardian_id": "uuid fk -> guardians.id",
+        "student_id": "uuid fk -> students.id",
+        "relationship_label": "text optional",
+        "is_primary": "boolean",
+        "status": "enum(active,inactive)",
+        "created_by_user_id": "uuid fk -> app_users.id optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      },
+      "constraints": [
+        "unique(guardian_id, student_id)"
+      ]
+    },
+    {
+      "name": "student_teacher_assignments",
+      "purpose": "Many-to-many teacher-student assignment",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "student_id": "uuid fk -> students.id",
+        "teacher_id": "uuid fk -> teachers.id",
+        "is_primary": "boolean",
+        "status": "enum(active,inactive)",
+        "assigned_by_user_id": "uuid fk -> app_users.id optional",
+        "assigned_at": "timestamptz",
+        "ended_at": "timestamptz optional"
+      },
+      "constraints": [
+        "unique(account_id, student_id, teacher_id)"
+      ]
+    }
+  ]
+}

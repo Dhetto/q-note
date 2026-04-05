@@ -1,0 +1,799 @@
+{
+  "schema_name": "qnote_target_schema_v1_1",
+  "database": "postgresql",
+  "principles": {
+    "multi_account": true,
+    "soft_delete_default": true,
+    "audit_logging": true,
+    "competition_is_addon": true,
+    "teacher_student_many_to_many": true,
+    "generic_learning_hierarchy": [
+      "level",
+      "stage",
+      "topic"
+    ],
+    "notes_model": [
+      "correction_master",
+      "observed_notes",
+      "personal_notes",
+      "note_comments"
+    ]
+  },
+  "global_conventions": {
+    "pk": "uuid",
+    "timestamps": [
+      "created_at",
+      "updated_at"
+    ],
+    "soft_delete": "deleted_at",
+    "optional_actor_fields": [
+      "created_by",
+      "updated_by",
+      "deleted_by"
+    ]
+  },
+  "modules": [
+    {
+      "module": "platform",
+      "tables": [
+        {
+          "name": "accounts",
+          "purpose": "Tenant / institution / program record",
+          "fields": {
+            "id": "uuid pk",
+            "code": "text unique optional",
+            "slug": "text unique optional",
+            "name": "text required",
+            "description": "text optional",
+            "status": "enum(active,inactive,archived)",
+            "timezone": "text optional",
+            "locale": "text default 'id'",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "account_settings",
+          "purpose": "Account-specific configuration",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id unique per account",
+            "branding_json": "jsonb",
+            "terminology_json": "jsonb",
+            "notification_json": "jsonb",
+            "retention_json": "jsonb",
+            "feature_flags_json": "jsonb",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "app_users",
+          "purpose": "Core identity record",
+          "fields": {
+            "id": "uuid pk",
+            "auth_provider_user_id": "uuid unique optional",
+            "email": "text optional",
+            "username": "text unique optional",
+            "full_name": "text required",
+            "display_name": "text optional",
+            "phone": "text optional",
+            "avatar_url": "text optional",
+            "locale": "text default 'id'",
+            "status": "enum(active,inactive,locked)",
+            "last_login_at": "timestamptz optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "role_assignments",
+          "purpose": "Role membership per user, per account where relevant",
+          "fields": {
+            "id": "uuid pk",
+            "app_user_id": "uuid fk -> app_users.id",
+            "account_id": "uuid fk -> accounts.id optional for superadmin",
+            "role_code": "enum(superadmin,admin,teacher,student,guardian,judge)",
+            "is_primary": "boolean",
+            "status": "enum(active,inactive)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          },
+          "constraints": [
+            "unique(app_user_id, account_id, role_code)"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "people",
+      "tables": [
+        {
+          "name": "teachers",
+          "purpose": "Teacher master profile",
+          "fields": {
+            "id": "uuid pk",
+            "app_user_id": "uuid fk -> app_users.id unique optional",
+            "teacher_code": "text unique optional",
+            "full_name": "text required",
+            "display_name": "text optional",
+            "bio": "text optional",
+            "expertise": "text optional",
+            "photo_url": "text optional",
+            "status": "enum(active,inactive)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "teacher_account_memberships",
+          "purpose": "Allow one teacher across multiple accounts",
+          "fields": {
+            "id": "uuid pk",
+            "teacher_id": "uuid fk -> teachers.id",
+            "account_id": "uuid fk -> accounts.id",
+            "title": "text optional",
+            "is_primary": "boolean",
+            "status": "enum(active,inactive)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          },
+          "constraints": [
+            "unique(teacher_id, account_id)"
+          ]
+        },
+        {
+          "name": "students",
+          "purpose": "Student profile per account",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "app_user_id": "uuid fk -> app_users.id unique optional",
+            "student_code": "text optional",
+            "full_name": "text required",
+            "display_name": "text optional",
+            "gender": "text optional",
+            "birth_date": "date optional",
+            "photo_url": "text optional",
+            "status": "enum(active,inactive,graduated,archived)",
+            "remarks": "text optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          },
+          "constraints": [
+            "unique(account_id, student_code)"
+          ]
+        },
+        {
+          "name": "guardians",
+          "purpose": "Guardian profile per account",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "app_user_id": "uuid fk -> app_users.id unique optional",
+            "guardian_code": "text optional",
+            "full_name": "text required",
+            "relationship_label": "text optional",
+            "phone": "text optional",
+            "email": "text optional",
+            "photo_url": "text optional",
+            "status": "enum(active,inactive)",
+            "remarks": "text optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          },
+          "constraints": [
+            "unique(account_id, guardian_code)"
+          ]
+        },
+        {
+          "name": "guardian_student_links",
+          "purpose": "Link guardian to student; one primary by default, extensible to many",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "guardian_id": "uuid fk -> guardians.id",
+            "student_id": "uuid fk -> students.id",
+            "relationship_label": "text optional",
+            "is_primary": "boolean",
+            "status": "enum(active,inactive)",
+            "created_by_user_id": "uuid fk -> app_users.id optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          },
+          "constraints": [
+            "unique(guardian_id, student_id)"
+          ]
+        },
+        {
+          "name": "student_teacher_assignments",
+          "purpose": "Many-to-many teacher-student assignment",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "student_id": "uuid fk -> students.id",
+            "teacher_id": "uuid fk -> teachers.id",
+            "is_primary": "boolean",
+            "status": "enum(active,inactive)",
+            "assigned_by_user_id": "uuid fk -> app_users.id optional",
+            "assigned_at": "timestamptz",
+            "ended_at": "timestamptz optional"
+          },
+          "constraints": [
+            "unique(account_id, student_id, teacher_id)"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "learning_structure",
+      "tables": [
+        {
+          "name": "learning_levels",
+          "purpose": "Top learning layer, configurable terminology",
+          "examples": [
+            "Level 1 — Letter Recognition",
+            "Level 2 — Pronunciation & Reading Rules",
+            "Level 3 — Memorization"
+          ],
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id optional; null means platform default",
+            "code": "text optional",
+            "name": "text required",
+            "alias_name": "text optional",
+            "description": "text optional",
+            "sort_order": "integer",
+            "is_active": "boolean",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "learning_stages",
+          "purpose": "Stage within level",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id optional",
+            "level_id": "uuid fk -> learning_levels.id",
+            "code": "text optional",
+            "name": "text required",
+            "alias_name": "text optional",
+            "description": "text optional",
+            "sort_order": "integer",
+            "is_active": "boolean",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "learning_topics",
+          "purpose": "Topic / skill area within stage",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id optional",
+            "stage_id": "uuid fk -> learning_stages.id",
+            "code": "text optional",
+            "name": "text required",
+            "alias_name": "text optional",
+            "description": "text optional",
+            "sort_order": "integer",
+            "is_active": "boolean",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        }
+      ]
+    },
+    {
+      "module": "content",
+      "tables": [
+        {
+          "name": "books",
+          "purpose": "Book / material master",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "code": "text optional",
+            "title": "text required",
+            "description": "text optional",
+            "book_type": "enum(physical_only,digital_uploaded,hybrid)",
+            "language": "text optional",
+            "total_pages": "integer optional",
+            "is_published": "boolean",
+            "status": "enum(active,inactive,archived)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "book_chapters",
+          "purpose": "Optional chapter segmentation",
+          "fields": {
+            "id": "uuid pk",
+            "book_id": "uuid fk -> books.id",
+            "code": "text optional",
+            "title": "text required",
+            "start_page": "integer optional",
+            "end_page": "integer optional",
+            "sort_order": "integer",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "book_mappings",
+          "purpose": "Map books to level/stage/topic",
+          "fields": {
+            "id": "uuid pk",
+            "book_id": "uuid fk -> books.id",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "visibility_json": "jsonb optional",
+            "created_at": "timestamptz"
+          }
+        },
+        {
+          "name": "digital_book_assets",
+          "purpose": "Deferred feature: uploaded PDF converted to in-app digital book",
+          "phase": "later / low priority",
+          "fields": {
+            "id": "uuid pk",
+            "book_id": "uuid fk -> books.id",
+            "source_type": "enum(pdf_upload)",
+            "storage_path": "text",
+            "file_name": "text",
+            "mime_type": "text",
+            "page_count": "integer optional",
+            "cover_image_url": "text optional",
+            "version_no": "integer default 1",
+            "status": "enum(uploaded,processed,failed,archived)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "theory_entries",
+          "purpose": "Theory / guidance content",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "code": "text optional",
+            "title": "text required",
+            "description": "text optional",
+            "content_md": "text optional",
+            "language": "text optional",
+            "category": "text optional",
+            "example_text": "text optional",
+            "tip_text": "text optional",
+            "is_published": "boolean",
+            "sort_order": "integer",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "theory_mappings",
+          "purpose": "Map theory to level/stage/topic",
+          "fields": {
+            "id": "uuid pk",
+            "theory_entry_id": "uuid fk -> theory_entries.id",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "created_at": "timestamptz"
+          }
+        }
+      ]
+    },
+    {
+      "module": "operations",
+      "tables": [
+        {
+          "name": "teaching_sessions",
+          "purpose": "Teaching session header",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "created_by_user_id": "uuid fk -> app_users.id optional",
+            "teacher_id": "uuid fk -> teachers.id optional",
+            "title": "text optional",
+            "session_date": "date",
+            "start_time": "timestamptz optional",
+            "end_time": "timestamptz optional",
+            "status": "enum(planned,in_progress,completed,archived)",
+            "book_id": "uuid fk -> books.id optional",
+            "chapter_id": "uuid fk -> book_chapters.id optional",
+            "start_page": "integer optional",
+            "end_page": "integer optional",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "notes": "text optional",
+            "edited_after_completion": "boolean",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "session_students",
+          "purpose": "Students participating in a session",
+          "fields": {
+            "id": "uuid pk",
+            "session_id": "uuid fk -> teaching_sessions.id",
+            "student_id": "uuid fk -> students.id",
+            "attendance_status": "text optional",
+            "attendance_method": "text optional",
+            "presence_source": "text optional",
+            "remarks": "text optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          },
+          "constraints": [
+            "unique(session_id, student_id)"
+          ]
+        },
+        {
+          "name": "session_templates",
+          "purpose": "Recurring session templates",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "teacher_id": "uuid fk -> teachers.id optional",
+            "title": "text required",
+            "schedule_rule": "text optional",
+            "book_id": "uuid fk -> books.id optional",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "status": "enum(active,inactive,archived)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        }
+      ]
+    },
+    {
+      "module": "corrections_notes",
+      "tables": [
+        {
+          "name": "correction_master",
+          "purpose": "Reusable correction taxonomy; null account_id means platform default from Superadmin",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id optional",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "letter_text": "text optional",
+            "target_scope": "enum(letter,word,verse,passage,topic,general)",
+            "category": "text optional",
+            "subcategory": "text optional",
+            "mistake_type": "text required",
+            "guidance_text_id": "text optional",
+            "guidance_text_en": "text optional",
+            "default_severity": "text optional",
+            "is_active": "boolean",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "observed_notes",
+          "purpose": "Teacher-created student note/correction",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "session_id": "uuid fk -> teaching_sessions.id optional",
+            "student_id": "uuid fk -> students.id",
+            "teacher_id": "uuid fk -> teachers.id",
+            "correction_master_id": "uuid fk -> correction_master.id optional",
+            "note_type": "enum(observed_correction,teacher_note,verse_note,general_note)",
+            "target_scope": "enum(letter,word,verse,passage,topic,general)",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "book_id": "uuid fk -> books.id optional",
+            "chapter_id": "uuid fk -> book_chapters.id optional",
+            "page_no": "integer optional",
+            "verse_ref": "text optional",
+            "free_text_note": "text optional",
+            "severity": "text optional",
+            "visibility_json": "jsonb optional",
+            "status": "enum(active,resolved,archived)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          },
+          "business_rule": "Only the creating teacher edits the note content; admin may archive/govern"
+        },
+        {
+          "name": "personal_notes",
+          "purpose": "Student-created personal notes with configurable visibility",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "student_id": "uuid fk -> students.id",
+            "session_id": "uuid fk -> teaching_sessions.id optional",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "title": "text optional",
+            "body": "text optional",
+            "visibility": "enum(private,teacher_visible,configurable)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "note_comments",
+          "purpose": "Optional teacher-student note thread",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "observed_note_id": "uuid fk -> observed_notes.id optional",
+            "personal_note_id": "uuid fk -> personal_notes.id optional",
+            "author_user_id": "uuid fk -> app_users.id",
+            "body": "text required",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "note_audio_assets",
+          "purpose": "Optional 1-minute audio attached to notes",
+          "fields": {
+            "id": "uuid pk",
+            "observed_note_id": "uuid fk -> observed_notes.id optional",
+            "personal_note_id": "uuid fk -> personal_notes.id optional",
+            "storage_path": "text",
+            "duration_seconds": "integer",
+            "transcript_id": "text optional",
+            "transcript_en": "text optional",
+            "language": "text optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        }
+      ]
+    },
+    {
+      "module": "progress",
+      "tables": [
+        {
+          "name": "learning_progress",
+          "purpose": "Unified progress record across all pathways",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "student_id": "uuid fk -> students.id",
+            "teacher_id": "uuid fk -> teachers.id optional",
+            "session_id": "uuid fk -> teaching_sessions.id optional",
+            "progress_date": "date",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "progress_type": "enum(reading,theory,memorization,practice,review)",
+            "book_id": "uuid fk -> books.id optional",
+            "chapter_id": "uuid fk -> book_chapters.id optional",
+            "start_page": "integer optional",
+            "end_page": "integer optional",
+            "memorization_unit": "text optional",
+            "quantity_value": "numeric optional",
+            "accuracy_score": "numeric optional",
+            "consistency_score": "numeric optional",
+            "error_count": "integer optional",
+            "remarks": "text optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "self_practice_logs",
+          "purpose": "Optional student self-practice tracking",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "student_id": "uuid fk -> students.id",
+            "practice_date": "date",
+            "level_id": "uuid fk -> learning_levels.id optional",
+            "stage_id": "uuid fk -> learning_stages.id optional",
+            "topic_id": "uuid fk -> learning_topics.id optional",
+            "duration_minutes": "integer optional",
+            "notes": "text optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        }
+      ]
+    },
+    {
+      "module": "competition",
+      "phase": "addon",
+      "tables": [
+        {
+          "name": "competitions",
+          "purpose": "Competition header",
+          "fields": {
+            "id": "uuid pk",
+            "account_id": "uuid fk -> accounts.id",
+            "title": "text required",
+            "description": "text optional",
+            "competition_mode": "enum(internal,public)",
+            "status": "enum(planned,live,completed,archived)",
+            "start_at": "timestamptz optional",
+            "end_at": "timestamptz optional",
+            "tie_handling_rule": "text optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz",
+            "deleted_at": "timestamptz optional"
+          }
+        },
+        {
+          "name": "competition_categories",
+          "purpose": "Competition categories",
+          "fields": {
+            "id": "uuid pk",
+            "competition_id": "uuid fk -> competitions.id",
+            "name": "text required",
+            "description": "text optional",
+            "criteria_json": "jsonb",
+            "weight_json": "jsonb",
+            "sort_order": "integer",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "competition_participants",
+          "purpose": "Participant registration; one category per participant per competition",
+          "fields": {
+            "id": "uuid pk",
+            "competition_id": "uuid fk -> competitions.id",
+            "category_id": "uuid fk -> competition_categories.id",
+            "student_id": "uuid fk -> students.id optional",
+            "participant_name": "text required",
+            "participant_code": "text optional",
+            "status": "enum(registered,active,withdrawn,disqualified,completed)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "competition_rounds",
+          "purpose": "Rounds within a category or competition",
+          "fields": {
+            "id": "uuid pk",
+            "competition_id": "uuid fk -> competitions.id",
+            "category_id": "uuid fk -> competition_categories.id optional",
+            "name": "text required",
+            "round_no": "integer",
+            "status": "enum(planned,live,completed,archived)",
+            "sort_order": "integer",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "competition_prompts",
+          "purpose": "Surah/verse prompt pool",
+          "fields": {
+            "id": "uuid pk",
+            "round_id": "uuid fk -> competition_rounds.id",
+            "prompt_type": "enum(manual,random_pool)",
+            "label": "text optional",
+            "content_json": "jsonb",
+            "sort_order": "integer",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "judge_assignments",
+          "purpose": "Judge scope within competition",
+          "fields": {
+            "id": "uuid pk",
+            "competition_id": "uuid fk -> competitions.id",
+            "app_user_id": "uuid fk -> app_users.id",
+            "display_name": "text optional",
+            "status": "enum(active,inactive)",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          }
+        },
+        {
+          "name": "score_entries",
+          "purpose": "Per-judge score submission",
+          "fields": {
+            "id": "uuid pk",
+            "competition_id": "uuid fk -> competitions.id",
+            "round_id": "uuid fk -> competition_rounds.id",
+            "category_id": "uuid fk -> competition_categories.id",
+            "participant_id": "uuid fk -> competition_participants.id",
+            "judge_assignment_id": "uuid fk -> judge_assignments.id",
+            "score_json": "jsonb",
+            "total_score": "numeric optional",
+            "status": "enum(draft,submitted,signed_off,invalidated)",
+            "submitted_at": "timestamptz optional",
+            "signed_off_at": "timestamptz optional",
+            "created_at": "timestamptz",
+            "updated_at": "timestamptz"
+          },
+          "constraints": [
+            "unique(round_id, participant_id, judge_assignment_id)"
+          ]
+        },
+        {
+          "name": "competition_finalizations",
+          "purpose": "Final result sign-off",
+          "fields": {
+            "id": "uuid pk",
+            "competition_id": "uuid fk -> competitions.id",
+            "round_id": "uuid fk -> competition_rounds.id optional",
+            "finalized_by_user_id": "uuid fk -> app_users.id",
+            "notes": "text optional",
+            "finalized_at": "timestamptz",
+            "created_at": "timestamptz"
+          }
+        }
+      ]
+    },
+    {
+      "module": "governance",
+      "tables": [
+        {
+          "name": "audit_logs",
+          "purpose": "Sensitive action audit trail",
+          "fields": {
+            "id": "bigserial pk",
+            "account_id": "uuid fk -> accounts.id optional",
+            "actor_user_id": "uuid fk -> app_users.id optional",
+            "entity_table": "text required",
+            "entity_id": "uuid optional",
+            "action": "enum(create,update,delete,restore,archive,login,signoff,finalize)",
+            "old_values": "jsonb optional",
+            "new_values": "jsonb optional",
+            "notes": "text optional",
+            "created_at": "timestamptz"
+          }
+        }
+      ]
+    }
+  ],
+  "recommended_legacy_deprecation_targets": [
+    "letter_notes",
+    "surah_notes",
+    "correction_notes",
+    "reading_progress",
+    "single teacher_id column on students if present",
+    "fixed module-only mappings if replaced by level/stage/topic"
+  ],
+  "migration_style": {
+    "approach": "additive_first",
+    "steps": [
+      "create new tables/columns",
+      "backfill",
+      "temporary compatibility layer",
+      "code cutover",
+      "cleanup old schema last"
+    ]
+  }
+}

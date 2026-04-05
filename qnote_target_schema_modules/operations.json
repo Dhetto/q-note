@@ -1,0 +1,69 @@
+{
+  "module": "operations",
+  "tables": [
+    {
+      "name": "teaching_sessions",
+      "purpose": "Teaching session header",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "created_by_user_id": "uuid fk -> app_users.id optional",
+        "teacher_id": "uuid fk -> teachers.id optional",
+        "title": "text optional",
+        "session_date": "date",
+        "start_time": "timestamptz optional",
+        "end_time": "timestamptz optional",
+        "status": "enum(planned,in_progress,completed,archived)",
+        "book_id": "uuid fk -> books.id optional",
+        "chapter_id": "uuid fk -> book_chapters.id optional",
+        "start_page": "integer optional",
+        "end_page": "integer optional",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "notes": "text optional",
+        "edited_after_completion": "boolean",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "session_students",
+      "purpose": "Students participating in a session",
+      "fields": {
+        "id": "uuid pk",
+        "session_id": "uuid fk -> teaching_sessions.id",
+        "student_id": "uuid fk -> students.id",
+        "attendance_status": "text optional",
+        "attendance_method": "text optional",
+        "presence_source": "text optional",
+        "remarks": "text optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      },
+      "constraints": [
+        "unique(session_id, student_id)"
+      ]
+    },
+    {
+      "name": "session_templates",
+      "purpose": "Recurring session templates",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "teacher_id": "uuid fk -> teachers.id optional",
+        "title": "text required",
+        "schedule_rule": "text optional",
+        "book_id": "uuid fk -> books.id optional",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "status": "enum(active,inactive,archived)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    }
+  ]
+}

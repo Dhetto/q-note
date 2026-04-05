@@ -1,0 +1,131 @@
+{
+  "module": "competition",
+  "phase": "addon",
+  "tables": [
+    {
+      "name": "competitions",
+      "purpose": "Competition header",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "title": "text required",
+        "description": "text optional",
+        "competition_mode": "enum(internal,public)",
+        "status": "enum(planned,live,completed,archived)",
+        "start_at": "timestamptz optional",
+        "end_at": "timestamptz optional",
+        "tie_handling_rule": "text optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "competition_categories",
+      "purpose": "Competition categories",
+      "fields": {
+        "id": "uuid pk",
+        "competition_id": "uuid fk -> competitions.id",
+        "name": "text required",
+        "description": "text optional",
+        "criteria_json": "jsonb",
+        "weight_json": "jsonb",
+        "sort_order": "integer",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "competition_participants",
+      "purpose": "Participant registration; one category per participant per competition",
+      "fields": {
+        "id": "uuid pk",
+        "competition_id": "uuid fk -> competitions.id",
+        "category_id": "uuid fk -> competition_categories.id",
+        "student_id": "uuid fk -> students.id optional",
+        "participant_name": "text required",
+        "participant_code": "text optional",
+        "status": "enum(registered,active,withdrawn,disqualified,completed)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "competition_rounds",
+      "purpose": "Rounds within a category or competition",
+      "fields": {
+        "id": "uuid pk",
+        "competition_id": "uuid fk -> competitions.id",
+        "category_id": "uuid fk -> competition_categories.id optional",
+        "name": "text required",
+        "round_no": "integer",
+        "status": "enum(planned,live,completed,archived)",
+        "sort_order": "integer",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "competition_prompts",
+      "purpose": "Surah/verse prompt pool",
+      "fields": {
+        "id": "uuid pk",
+        "round_id": "uuid fk -> competition_rounds.id",
+        "prompt_type": "enum(manual,random_pool)",
+        "label": "text optional",
+        "content_json": "jsonb",
+        "sort_order": "integer",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "judge_assignments",
+      "purpose": "Judge scope within competition",
+      "fields": {
+        "id": "uuid pk",
+        "competition_id": "uuid fk -> competitions.id",
+        "app_user_id": "uuid fk -> app_users.id",
+        "display_name": "text optional",
+        "status": "enum(active,inactive)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "score_entries",
+      "purpose": "Per-judge score submission",
+      "fields": {
+        "id": "uuid pk",
+        "competition_id": "uuid fk -> competitions.id",
+        "round_id": "uuid fk -> competition_rounds.id",
+        "category_id": "uuid fk -> competition_categories.id",
+        "participant_id": "uuid fk -> competition_participants.id",
+        "judge_assignment_id": "uuid fk -> judge_assignments.id",
+        "score_json": "jsonb",
+        "total_score": "numeric optional",
+        "status": "enum(draft,submitted,signed_off,invalidated)",
+        "submitted_at": "timestamptz optional",
+        "signed_off_at": "timestamptz optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      },
+      "constraints": [
+        "unique(round_id, participant_id, judge_assignment_id)"
+      ]
+    },
+    {
+      "name": "competition_finalizations",
+      "purpose": "Final result sign-off",
+      "fields": {
+        "id": "uuid pk",
+        "competition_id": "uuid fk -> competitions.id",
+        "round_id": "uuid fk -> competition_rounds.id optional",
+        "finalized_by_user_id": "uuid fk -> app_users.id",
+        "notes": "text optional",
+        "finalized_at": "timestamptz",
+        "created_at": "timestamptz"
+      }
+    }
+  ]
+}

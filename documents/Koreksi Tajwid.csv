@@ -1,0 +1,102 @@
+module,category,sub-category,arabic_letter,description_id,desription_en,Severity
+Tajwid,Makharijul Huruf,Al-Halq,?,hamzah tidak keluar jelas,,Medium
+Tajwid,Makharijul Huruf,Al-Halq,?,suara terlalu lemah,,Medium
+Tajwid,Makharijul Huruf,Al-Halq,?,dibaca seperti alif,,Medium
+Tajwid,Makharijul Huruf,Al-Halq,?,suara tidak keluar dari tenggorokan,,Medium
+Tajwid,Makharijul Huruf,Al-Halq,?,dibaca seperti ha biasa,,Medium
+Tajwid,Makharijul Huruf,Al-Halq,?,suara kurang tebal,,Medium
+Tajwid,Makharijul Huruf,Al-Halq,?,dibaca seperti kaf,,Medium
+,,,,,,
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti kaf,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,posisi lidah terlalu maju,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti syin,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,bunyi kurang menyebar,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,bunyi tidak jelas,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti dal,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,lidah tidak menempel pada geraham,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,lidah tidak menyentuh gusi,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dengung tidak keluar,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,tidak bergetar,,Medium
+,,,,,,
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti ?,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti ?,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,kurang tebal,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti ?,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti ?,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,dibaca seperti ?,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,lidah tidak keluar sedikit,,Medium
+Tajwid,Makharijul Huruf,Al-Lisaan,?,lidah tidak keluar dari gigi,,Medium
+,,,,,,
+Tajwid,Makharijul Huruf,Asy-Syafatain,?,bunyi terlalu berat,,Medium
+Tajwid,Makharijul Huruf,Asy-Syafatain,?,bibir tidak menutup rapat,,Medium
+Tajwid,Makharijul Huruf,Asy-Syafatain,?,dengung kurang jelas,,Medium
+Tajwid,Makharijul Huruf,Asy-Syafatain,?,bibir kurang bulat,,Medium
+,,,,,,
+Tajwid,Sifat Huruf,Qalqalah,?,tidak memantul,,Medium
+Tajwid,Sifat Huruf,Qalqalah,?,tidak memantul,,Medium
+Tajwid,Sifat Huruf,Qalqalah,?,tidak memantul,,Medium
+Tajwid,Sifat Huruf,Qalqalah,?,pantulan terlalu lemah,,Medium
+Tajwid,Sifat Huruf,Qalqalah,?,pantulan terlalu kuat,,Medium
+,,,,,,
+Tajwid,Sifat Huruf,Tafkhim,?,kurang tebal,,Medium
+Tajwid,Sifat Huruf,Tafkhim,?,kurang tebal,,Medium
+Tajwid,Sifat Huruf,Tafkhim,?,bacaan tidak tebal,,Medium
+Tajwid,Sifat Huruf,Tafkhim,?,bunyi kurang berat,,Medium
+Tajwid,Sifat Huruf,Tafkhim,?,bacaan kurang tebal,,Medium
+,,,,,,
+Tajwid,Sifat Huruf,Tafkhim,?,kurang tebal saat tafkhim,,Medium
+Tajwid,Sifat Huruf,Tarqiq,?,terlalu tebal saat tarqiq,,Medium
+,,,,,,
+Tajwid,Sifat Huruf,Hams,?,hembusan tidak terdengar,,Medium
+Tajwid,Sifat Huruf,Hams,?,hembusan tidak jelas,,Medium
+Tajwid,Sifat Huruf,Hams,?,hembusan terlalu lemah,,Medium
+Tajwid,Sifat Huruf,Hams,?,hembusan tidak keluar,,Medium
+Tajwid,Sifat Huruf,Hams,?,hembusan kurang,,Medium
+,,,,,,
+Tajwid,Nun dan Mim Sakinah,Ghunnah,?,dengung terlalu pendek,,Medium
+Tajwid,Nun dan Mim Sakinah,Ghunnah,?,dengung terlalu pendek,,Medium
+Tajwid,Nun dan Mim Sakinah,Ghunnah,?,dengung terlalu panjang,,Medium
+Tajwid,Nun dan Mim Sakinah,Ghunnah,?,dengung tidak stabil,,Medium
+,,,,,,
+Tajwid,Nun dan Mim Sakinah,Ikhfa,?,dengung kurang,,Medium
+Tajwid,Nun dan Mim Sakinah,Ikhfa,?,dengung terlalu pendek,,Medium
+Tajwid,Nun dan Mim Sakinah,Ikhfa,?,dengung terlalu panjang,,Medium
+,,,,,,
+Tajwid,Nun dan Mim Sakinah,Idgham,?,dengung tidak jelas,,Medium
+Tajwid,Nun dan Mim Sakinah,Idgham,?,tasydid tidak jelas,,Medium
+,,,,,,
+Tajwid,Nun dan Mim Sakinah,Idgham Mimi,?,dengung kurang,,Medium
+Tajwid,Nun dan Mim Sakinah,Idgham Mimi,?,dengung tidak stabil,,Medium
+,,,,,,
+Tajwid,Nun dan Mim Sakinah,Iqlab,?,bunyi tidak berubah menjadi mim,,Medium
+Tajwid,Nun dan Mim Sakinah,Iqlab,?,dengung kurang jelas,,Medium
+,,,,,,
+Tajwid,Madd,Mad Thabi'i,?,panjang kurang,,Medium
+Tajwid,Madd,Mad Thabi'i,?,panjang berlebih,,Medium
+Tajwid,Madd,Mad Thabi'i,?,panjang kurang,,Medium
+Tajwid,Madd,Mad Thabi'i,?,panjang kurang,,Medium
+,,,,,,
+Tajwid,Madd,Mad Wajib,?,panjang kurang dari ketentuan,,Medium
+Tajwid,Madd,Mad Wajib,?,panjang tidak konsisten,,Medium
+,,,,,,
+Tajwid,Madd,Mad Jaiz,?,panjang tidak sesuai,,Medium
+Tajwid,Madd,Mad Jaiz,?,panjang terlalu pendek,,Medium
+,,,,,,
+Iqro,Huruf,,,Huruf tertukar,Incorrect letter pronunciation (confused with another letter),High
+Iqro,Huruf,,,Huruf tidak jelas,Unclear articulation of letter,High
+Iqro,Huruf,,,Tekanan huruf salah,Incorrect emphasis (too strong or too weak),Medium
+Iqro,Panjang Pendek (Mad),,,Mad tidak dipanjangkan,Mad not prolonged,High
+Iqro,Panjang Pendek (Mad),,,Mad terlalu panjang,Mad over-extended,Medium
+Iqro,Panjang Pendek (Mad),,,Panjang tidak konsisten,Inconsistent vowel length,Medium
+Iqro,Harakat Dasar,,,Salah fathah,Incorrect fathah sound,High
+Iqro,Harakat Dasar,,,Salah kasrah,Incorrect kasrah sound,High
+Iqro,Harakat Dasar,,,Salah dhammah,Incorrect dhammah sound,High
+Iqro,Harakat Dasar,,,Harakat tidak jelas,Unclear vowel sound,Medium
+Iqro,Sukun & Tasydid,,,Sukun dibaca,Sukun letter incorrectly vocalized,High
+Iqro,Sukun & Tasydid,,,Tasydid tidak ditekan,Shaddah not emphasized (no doubling),High
+Iqro,Sukun & Tasydid,,,Tasydid berlebihan,Over-emphasized shaddah,Low
+Iqro,Kelancaran Bacaan,,,Terputus-putus,Choppy reading,Medium
+Iqro,Kelancaran Bacaan,,,Tidak menyambung,Unable to connect letters/words,Medium
+Iqro,Kelancaran Bacaan,,,Terlalu lambat,Reading too slow,Low
+Iqro,Dengung (Ghunnah),,,Tidak ada dengung,Missing nasal sound (ghunnah),Low
+Iqro,Dengung (Ghunnah),,,Dengung berlebihan,Excessive nasalization,Low

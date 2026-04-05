@@ -1,0 +1,104 @@
+{
+  "module": "content",
+  "tables": [
+    {
+      "name": "books",
+      "purpose": "Book / material master",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "code": "text optional",
+        "title": "text required",
+        "description": "text optional",
+        "book_type": "enum(physical_only,digital_uploaded,hybrid)",
+        "language": "text optional",
+        "total_pages": "integer optional",
+        "is_published": "boolean",
+        "status": "enum(active,inactive,archived)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "book_chapters",
+      "purpose": "Optional chapter segmentation",
+      "fields": {
+        "id": "uuid pk",
+        "book_id": "uuid fk -> books.id",
+        "code": "text optional",
+        "title": "text required",
+        "start_page": "integer optional",
+        "end_page": "integer optional",
+        "sort_order": "integer",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "book_mappings",
+      "purpose": "Map books to level/stage/topic",
+      "fields": {
+        "id": "uuid pk",
+        "book_id": "uuid fk -> books.id",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "visibility_json": "jsonb optional",
+        "created_at": "timestamptz"
+      }
+    },
+    {
+      "name": "digital_book_assets",
+      "purpose": "Deferred feature: uploaded PDF converted to in-app digital book",
+      "phase": "later / low priority",
+      "fields": {
+        "id": "uuid pk",
+        "book_id": "uuid fk -> books.id",
+        "source_type": "enum(pdf_upload)",
+        "storage_path": "text",
+        "file_name": "text",
+        "mime_type": "text",
+        "page_count": "integer optional",
+        "cover_image_url": "text optional",
+        "version_no": "integer default 1",
+        "status": "enum(uploaded,processed,failed,archived)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      }
+    },
+    {
+      "name": "theory_entries",
+      "purpose": "Theory / guidance content",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "code": "text optional",
+        "title": "text required",
+        "description": "text optional",
+        "content_md": "text optional",
+        "language": "text optional",
+        "category": "text optional",
+        "example_text": "text optional",
+        "tip_text": "text optional",
+        "is_published": "boolean",
+        "sort_order": "integer",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "theory_mappings",
+      "purpose": "Map theory to level/stage/topic",
+      "fields": {
+        "id": "uuid pk",
+        "theory_entry_id": "uuid fk -> theory_entries.id",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "created_at": "timestamptz"
+      }
+    }
+  ]
+}

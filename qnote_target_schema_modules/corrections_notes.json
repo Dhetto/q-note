@@ -1,0 +1,108 @@
+{
+  "module": "corrections_notes",
+  "tables": [
+    {
+      "name": "correction_master",
+      "purpose": "Reusable correction taxonomy; null account_id means platform default from Superadmin",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id optional",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "letter_text": "text optional",
+        "target_scope": "enum(letter,word,verse,passage,topic,general)",
+        "category": "text optional",
+        "subcategory": "text optional",
+        "mistake_type": "text required",
+        "guidance_text_id": "text optional",
+        "guidance_text_en": "text optional",
+        "default_severity": "text optional",
+        "is_active": "boolean",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "observed_notes",
+      "purpose": "Teacher-created student note/correction",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "session_id": "uuid fk -> teaching_sessions.id optional",
+        "student_id": "uuid fk -> students.id",
+        "teacher_id": "uuid fk -> teachers.id",
+        "correction_master_id": "uuid fk -> correction_master.id optional",
+        "note_type": "enum(observed_correction,teacher_note,verse_note,general_note)",
+        "target_scope": "enum(letter,word,verse,passage,topic,general)",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "book_id": "uuid fk -> books.id optional",
+        "chapter_id": "uuid fk -> book_chapters.id optional",
+        "page_no": "integer optional",
+        "verse_ref": "text optional",
+        "free_text_note": "text optional",
+        "severity": "text optional",
+        "visibility_json": "jsonb optional",
+        "status": "enum(active,resolved,archived)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      },
+      "business_rule": "Only the creating teacher edits the note content; admin may archive/govern"
+    },
+    {
+      "name": "personal_notes",
+      "purpose": "Student-created personal notes with configurable visibility",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "student_id": "uuid fk -> students.id",
+        "session_id": "uuid fk -> teaching_sessions.id optional",
+        "level_id": "uuid fk -> learning_levels.id optional",
+        "stage_id": "uuid fk -> learning_stages.id optional",
+        "topic_id": "uuid fk -> learning_topics.id optional",
+        "title": "text optional",
+        "body": "text optional",
+        "visibility": "enum(private,teacher_visible,configurable)",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "note_comments",
+      "purpose": "Optional teacher-student note thread",
+      "fields": {
+        "id": "uuid pk",
+        "account_id": "uuid fk -> accounts.id",
+        "observed_note_id": "uuid fk -> observed_notes.id optional",
+        "personal_note_id": "uuid fk -> personal_notes.id optional",
+        "author_user_id": "uuid fk -> app_users.id",
+        "body": "text required",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    },
+    {
+      "name": "note_audio_assets",
+      "purpose": "Optional 1-minute audio attached to notes",
+      "fields": {
+        "id": "uuid pk",
+        "observed_note_id": "uuid fk -> observed_notes.id optional",
+        "personal_note_id": "uuid fk -> personal_notes.id optional",
+        "storage_path": "text",
+        "duration_seconds": "integer",
+        "transcript_id": "text optional",
+        "transcript_en": "text optional",
+        "language": "text optional",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz optional"
+      }
+    }
+  ]
+}
